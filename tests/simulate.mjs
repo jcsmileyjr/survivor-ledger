@@ -241,6 +241,61 @@ for (const bot of ['idle', 'random', 'smart', 'feeder']) {
   { const s = fresh(); const item = fireEvent(s, data, 'e5_stranger'); const id = item.actors.stranger;
     choose(s, item, 'turn_away'); ok(!s.contacts[id].known, 'turned away stranger should not be known'); }
 
+  // Arrivals: every 2 contacts lost (Missing or starved) bring a stranger the next day, while 3 or fewer are Active
+  {
+    const clearEvents = (s) => {
+      for (let n = 0; s.pendingEvents.length && !s.ending && n < 10; n++) {
+        const it = s.pendingEvents[0];
+        const ch = E.listChoices(s, data, it).find((c) => c.ok);
+        E.chooseOption(s, data, it.uid, ch.id, ch.subChoices?.find((x) => x.ok)?.id ?? null);
+      }
+    };
+    // Everyone active, then Static, Old Tom and Bishop removed. Maya, Dave and Ortiz stay (3 Active). Rhea and Lin are the two that will be lost.
+    const thin = (keep = ['maya', 'dave', 'ortiz']) => {
+      const s = fresh(); meetAll(s); s.eventFires.e5_stranger = 99; // no random stranger muddying the test
+      for (const id of ['static', 'old_tom', 'bishop']) if (!keep.includes(id)) s.contacts[id].status = 'dead';
+      return s;
+    };
+    const strangers = (s) => s.pendingEvents.filter((p) => p.eventId === 'e5_stranger');
+
+    { const s = thin(); s.contacts.rhea.lastSeenDay = -5; s.contacts.lin.lastSeenDay = -5;
+      E.endDay(s, data);
+      ok(s.contacts.rhea.status === 'missing' && s.contacts.lin.status === 'missing', 'arrivals: setup should mark two Missing');
+      ok(strangers(s).length === 0, 'arrivals: no stranger on the day of the losses');
+      ok(s.arrivals.lost === 0 && s.arrivals.dueDay === 3, `arrivals: counter should reset and be due day 3 (got ${JSON.stringify(s.arrivals)})`);
+      clearEvents(s); E.endDay(s, data);
+      const st = strangers(s);
+      ok(st.length === 1, 'arrivals: one stranger the day after');
+      if (st.length) { const loc = s.contacts[st[0].actors.stranger].location; ok(loc !== 'shelter' && data.locations.find((l) => l.id === loc)?.residents, 'arrivals: stranger should live somewhere visitable, got ' + loc); }
+      ok(s.arrivals.dueDay === null, 'arrivals: due day should clear after the arrival'); }
+
+    { const s = thin(['maya', 'dave', 'ortiz', 'static']); s.contacts.rhea.lastSeenDay = -5; s.contacts.lin.lastSeenDay = -5;
+      E.endDay(s, data); clearEvents(s); E.endDay(s, data);
+      ok(strangers(s).length === 0, 'arrivals: no stranger while more than 3 are Active'); }
+
+    { const s = thin(); s.contacts.rhea.lastSeenDay = -5; s.contacts.lin.lastSeenDay = 0; // Rhea lost on day 2, Lin on day 3
+      E.endDay(s, data); clearEvents(s);
+      ok(s.arrivals.lost === 1 && s.arrivals.dueDay === null, 'arrivals: one loss should only be counted');
+      E.endDay(s, data); clearEvents(s);
+      ok(s.arrivals.lost === 0 && s.arrivals.dueDay === 4, 'arrivals: second loss should schedule day 4'); }
+
+    // Day 4 is when every contact's Food drops (it is a multiple of both 2 and 4), so slow eaters starve too
+    { const s = thin(); s.day = 3; Object.values(s.contacts).forEach((c) => { c.lastSeenDay = 3; });
+      s.contacts.rhea.food = 1; s.contacts.lin.food = 1;
+      E.endDay(s, data);
+      ok(s.contacts.rhea.status === 'dead' && s.contacts.lin.status === 'dead', 'arrivals: setup should starve two');
+      ok(s.arrivals.dueDay === 5, 'arrivals: starvation should count as a loss'); }
+
+    { const s = thin(); delete s.arrivals; s.contacts.rhea.lastSeenDay = -5; E.endDay(s, data);
+      ok(s.arrivals?.lost === 1, 'arrivals: an old save without the counter should still work'); }
+
+    const names = data.strangerGenerator.names;
+    ok(names.length === 15 && new Set(names).size === 15, 'arrivals: need 15 distinct stranger names');
+    const homes = new Set();
+    for (let seed = 1; seed <= 40; seed++) { const s = fresh(seed); const it = fireEvent(s, data, 'e5_stranger'); homes.add(s.contacts[it.actors.stranger].location); }
+    ok(!homes.has('shelter') && homes.size > 1, 'arrivals: stranger homes should vary and never be the Shelter');
+  }
+
   // Event 1: honest wording in the disagreement line, and Lin hidden when neither Lin nor Static is known
   { const s = fresh(); meetAll(s); const item = fireEvent(s, data, 'e1_bridge'); item.rolls.staticLies = true; item.rolls.rumorTrue = true;
     item.vars.lin_says = 'fine'; item.vars.static_says = 'out';

@@ -22,6 +22,8 @@ A contact manager for the end of the world. Contacts are survivors, and every fi
 | Factions | Contacts can change factions mid-game. Faction standing affects trust. |
 | UI | Mobile-friendly first. |
 | Actions | 3 actions per day. |
+| Arrivals | Decided after a game where everyone went missing. Every 2 contacts lost (Missing or starved, both count) brings a stranger the next day, then the count restarts. Arrivals only fire while 3 or fewer contacts are Active. It reuses Event 5 unchanged, and Event 5's own random roll stays separate. No random event on an arrival day. A total cap per game is on the Stretch List. |
+| Stranger names and homes | Stranger name list extended from 6 to 15. A stranger still knocks at the Shelter but now lives at a random populated location (the Shelter has no residents, so a stranger there could never be visited). |
 | Intro | JC approved the 3-page intro text exactly as drafted in CLAUDE.md. Shown once on the first visit, with Next, Skip and "Start the book". Page 3 has a quiet "How the book works" link. Replayable from "Inside cover" on the rules page. Never covers an ending or a waiting event. |
 | Intro memory | `survivorLedger.introSeen` is its own local storage key, outside the game save, so "Open a new book" never brings the intro back. |
 | Rules page | JC approved Option B: a plain reference form, "How the book works", with boxed sections. No story, Bishop, event timing or endings. Numbers are read from the loaded data (actions per day, Missing days, daily Water and Food use). |
@@ -811,6 +813,7 @@ Everything here is **not in the MVP**. Items listed in earlier sections are gath
 - Supply Ledger and Faction Overview screens.
 - Motion: an ink-in effect for new entries and a page flip at End Day.
 - A player-chosen name.
+- A total cap on arrivals per game (the arrival rule has no total cap in the MVP).
 
 ---
 
@@ -828,4 +831,5 @@ Everything here is **not in the MVP**. Items listed in earlier sections are gath
 5. ~~Draw the four missing mockups~~ SKIPPED by JC's choice. The real screens were built in HTML and CSS instead.
 6. ~~Stage 2: HTML and CSS shell~~ DONE: `index.html`, `css/style.css`, `js/ui/views.js`, `js/ui/app.js`. Ledger, Contact Card, Places, Memorial, Event pop-up, End Day summary, Journal, Help, Trade form and Ending screens are wired to the engine. Checked in headless Chrome at 390px and 320px wide.
 7. Intro pop-up and "How the book works" rules page: BUILT (`introSheet`, `rulesSheet` in `js/ui/views.js`, wiring in `js/ui/app.js`, styles in `css/style.css`). Checked: `node tests/simulate.mjs 300` passes, and the browser checks at 390px and 320px passed (intro flow, header button on all four screens, Give help, reload, ending screen, new book). The 320px header was tightened so "DAY 1" no longer wraps on the contact screen.
-8. Stage 3: play-test on a real phone, polish, deploy to GitHub Pages
+8. Arrivals after losses: BUILT (`config.arrivals`, `state.arrivals`, Step 4b in `js/dayChange.js`, 15 names, random stranger home). New scenarios in `tests/simulate.mjs`; all checks pass. The 9 new names are my picks, so please check them.
+9. Stage 3: play-test on a real phone, polish, deploy to GitHub Pages

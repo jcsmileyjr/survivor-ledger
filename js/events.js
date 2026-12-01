@@ -125,9 +125,11 @@ function generateStranger(state, data) {
   const name = free.length ? pick(state, free) : `${pick(state, g.names)} ${n}`;
   const skills = shuffle(state, data.skills.map((s) => s.id)).slice(0, g.skillCount);
   const id = 'stranger_' + n;
+  // They knock at the Shelter, but they live somewhere else. The Shelter has no residents, so it could never be visited.
+  const homes = data.locations.filter((l) => l.residents).map((l) => l.id);
   state.contacts[id] = {
     known: false, status: 'unknown', baseTrust: g.startTrust, food: g.startFood, faction: g.faction,
-    location: 'shelter', lastSeenDay: null, tips: { right: 0, wrong: 0 }, notes: '', skillsRevealed: false,
+    location: pick(state, homes), lastSeenDay: null, tips: { right: 0, wrong: 0 }, notes: '', skillsRevealed: false,
     generated: true,
     profile: { id, name, skills, trueFaction: g.faction, roles: [], address: 'neutral' },
   };

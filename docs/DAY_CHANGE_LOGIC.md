@@ -40,6 +40,13 @@ Only on **even days** (food drops 1 every 2 days).
 - Each contact who goes Missing adds an **Event 6 (Gone Quiet)** to the queue, with that contact as the subject.
 - Contacts with status Unknown (met, never contacted) are not checked.
 
+**Step 4b. Arrivals (NEW)**
+- Every contact lost to starvation (Step 3) or Missing (Step 4) adds 1 to `arrivals.lost`. At 2, the count resets to 0 and the arrival is due the next day (`arrivals.dueDay`).
+- On the due day, if 3 or fewer known contacts are Active or Injured, queue **Event 5 (A Stranger at the Door)**. Otherwise the arrival is skipped and the due day clears.
+- Event 5 is reused as it is. Its own random roll (Step 7) is separate and still fires at most once.
+- A day with an arrival has no random event (see Step 7).
+- Config: `config.arrivals` (`lostToTrigger`, `delayDays`, `maxActive`). Saves without `arrivals` get a fresh counter on the next End Day.
+
 **Step 5. Recompute derived values**
 Nothing is stored. Recalculate, in this order:
 1. Faction standing for each faction: the average **base trust** of its Active members, rounded to the nearest whole number (4.5 counts as 5).
@@ -61,11 +68,11 @@ This step runs before events so the event rules see today's Dead and Missing con
 - Apply the event's `onFire` effects now (for example, event 3 removes one supply). The player's choices play later.
 
 **Step 7. Random events**
-- **NEW:** At most **one** random event per day, and **none** on a day when a scheduled story event is queued. This keeps the End Day screen from becoming a stack of pop-ups.
+- **NEW:** At most **one** random event per day, and **none** on a day when a scheduled story event or an arrival (Step 4b) is queued. This keeps the End Day screen from becoming a stack of pop-ups.
 - Make a list of random events that are eligible today: inside their day window, not yet at `maxFires`, and with their actors available (a required contact who is Dead, Missing, or hostile means the event is skipped).
 - Shuffle the list. For each event in turn, roll its `chancePerDay`. The first one that succeeds is queued. Stop.
 - **NEW:** The chance is multiplied by the danger of the event's location: Low x0.75, Medium x1.0, High x1.5. (Events at the Highway Overpass fire more often.)
-- Event 5 (a stranger at the door) is a random event with the Shelter as its location.
+- Event 5 (a stranger at the door) is a random event with the Shelter as its location. The stranger knocks at the Shelter but is given a random populated location as their home, so they can be visited.
 
 **Step 8. Order the queue**
 Show in this order:

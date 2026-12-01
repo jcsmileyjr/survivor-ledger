@@ -20,6 +20,7 @@ export function newGame(data, seed = Math.floor(Math.random() * 4294967296)) {
     memorial: [],
     cooldowns: {},
     eventFires: {},
+    arrivals: { lost: 0, dueDay: null }, // contacts lost since the last arrival, and the day the next one lands
     usedToday: { radio: [], visit: [], trade: [], help: [] },
     pendingEvents: [],
     lastDaySummary: null,

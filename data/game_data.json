@@ -8,6 +8,12 @@
   "config": {
     "actionsPerDay": 3,
     "missingAfterDays": 3,
+    "arrivals": {
+      "lostToTrigger": 2,
+      "delayDays": 1,
+      "maxActive": 3,
+      "note": "Every 2 contacts lost (Missing or starved) schedules the Stranger event for the next day, then the count restarts. It only fires while 3 or fewer contacts are Active or Injured. A total cap per game is on the Stretch List."
+    },
     "trust": {
       "min": 1,
       "max": 5,
@@ -570,7 +576,16 @@
       "Wren",
       "Jonah",
       "Mara",
-      "Tobias"
+      "Tobias",
+      "Nadia",
+      "Elias",
+      "Sunny",
+      "Rafe",
+      "Ines",
+      "Gideon",
+      "Tamsin",
+      "Wade",
+      "Odessa"
     ],
     "skillCount": 2,
     "faction": "independents",

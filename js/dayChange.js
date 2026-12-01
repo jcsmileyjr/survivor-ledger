@@ -5,10 +5,24 @@ import { nameOf, supplyName, isSlowDecay } from './derived.js';
 import { setEnding, addMemorial } from './effects.js';
 import { fireEvent, eligibleRandomEvents, dangerMultiplier, findEvent } from './events.js';
 
+// A contact lost to starvation or Missing. Every `lostToTrigger` losses schedule an arrival for the next day, then the count restarts.
+function countLoss(state, data) {
+  const rule = data.config.arrivals;
+  const a = state.arrivals;
+  a.lost += 1;
+  if (a.lost >= rule.lostToTrigger) {
+    a.lost = 0;
+    a.dueDay = state.day + rule.delayDays;
+  }
+}
+
+const activeCount = (state) => Object.values(state.contacts).filter((c) => c.known && ['active', 'injured'].includes(c.status)).length;
+
 export function endDay(state, data) {
   if (state.ending) throw new Error('The game is over.');
   if (state.pendingEvents.length) throw new Error('Deal with the waiting events first.');
   const summary = { day: 0, supplyUsed: {}, died: [], hungry: [], missing: [], queued: [] };
+  state.arrivals ??= { lost: 0, dueDay: null }; // saves from before arrivals existed have no counter
 
   // Step 1: advance the clock and clear the per-day limits.
   state.day += 1;
@@ -44,6 +58,7 @@ export function endDay(state, data) {
       addMemorial(state, id, 'starvation');
       addJournal(state, fill(dl.death, { day: state.day, name }));
       summary.died.push(id);
+      countLoss(state, data);
     } else if (c.food === cf.warnAt) {
       addJournal(state, fill(dl.hungry, { day: state.day, name }));
       summary.hungry.push(id);
@@ -58,7 +73,15 @@ export function endDay(state, data) {
       c.status = 'missing';
       summary.missing.push(id);
       fireEvent(state, data, 'e6_gone_quiet', { missing: id });
+      countLoss(state, data);
     }
+  }
+
+  // Step 4b: a scheduled arrival lands the day after the losses. It reuses Event 5, and only fires while the book is thin.
+  let arrivalQueued = false;
+  if (state.arrivals.dueDay !== null && state.day >= state.arrivals.dueDay) {
+    state.arrivals.dueDay = null;
+    if (activeCount(state) <= data.config.arrivals.maxActive) arrivalQueued = !!fireEvent(state, data, 'e5_stranger');
   }
 
   // Step 5 (derived values) needs no work: shown trust, standing and the hostile list are calculated when asked for.
@@ -77,8 +100,8 @@ export function endDay(state, data) {
     if (item) scheduledQueued = true;
   }
 
-  // Step 7: at most one random event, and none on a day with a scheduled story event.
-  if (!scheduledQueued) {
+  // Step 7: at most one random event, and none on a day with a scheduled story event or an arrival.
+  if (!scheduledQueued && !arrivalQueued) {
     for (const ev of shuffle(state, eligibleRandomEvents(state, data))) {
       const p = Math.min(1, ev.trigger.chancePerDay * dangerMultiplier(data, ev.defaultLocation));
       if (!chance(state, p)) continue;
