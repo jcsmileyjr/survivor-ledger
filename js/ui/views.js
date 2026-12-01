@@ -174,8 +174,11 @@ export function places(state, data) {
     .map((l) => {
       const here = Object.keys(state.contacts).filter((id) => state.contacts[id].known && state.contacts[id].location === l.id && ['active', 'injured', 'unknown', 'missing'].includes(state.contacts[id].status));
       const free = state.flags.bridgeOpen && l.id === 'overpass';
+      // usedToday is cleared at End Day, so this only ever shows today's trips
+      const visited = state.usedToday.visit.includes(l.id);
       return `<section class="place">
         <div class="row"><h2>${esc(l.name)}</h2><span class="danger ${l.danger === 'high' ? 'danger--high' : ''}">${l.danger.toUpperCase()} DANGER</span></div>
+        ${visited ? '<div class="hint"><b>Visited today.</b></div>' : ''}
         <div class="hint">${l.residents ? (here.length ? 'In the book: ' + here.map((id) => esc(E.nameOf(state, data, id))).join(', ') : 'Nobody in the book here yet.') : 'Home. Nobody lives here but you.'}</div>
         ${l.residents ? `<div class="row"><span class="hint">${free ? 'Free: the bridge is open' : 'Uses 1 Fuel'} and 1 action</span><button class="btn" type="button" data-act="visit" data-loc="${l.id}" ${can ? '' : 'disabled'}>Visit</button></div>` : ''}
       </section>`;
