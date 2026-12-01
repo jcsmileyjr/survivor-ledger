@@ -12,6 +12,8 @@ python -m http.server 8000
 
 Then open `http://localhost:8000/` to play. Fonts (Kalam, Inter) load from Google Fonts, so they need internet; offline you get serif/sans fallbacks. Open `http://localhost:8000/engine-test.html` for the developer page. That page lets you start a book, End Day, radio a contact, visit a location, and answer events. The save lives in local storage under `survivorLedger.save`.
 
+A short intro shows once on the first visit (remembered under `survivorLedger.introSeen`, separate from the save). The "?" button in the header opens "How the book works", a plain rules sheet, and its "Inside cover" link replays the intro.
+
 ## Run the tests
 
 ```

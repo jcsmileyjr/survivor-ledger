@@ -22,6 +22,10 @@ A contact manager for the end of the world. Contacts are survivors, and every fi
 | Factions | Contacts can change factions mid-game. Faction standing affects trust. |
 | UI | Mobile-friendly first. |
 | Actions | 3 actions per day. |
+| Intro | JC approved the 3-page intro text exactly as drafted in CLAUDE.md. Shown once on the first visit, with Next, Skip and "Start the book". Page 3 has a quiet "How the book works" link. Replayable from "Inside cover" on the rules page. Never covers an ending or a waiting event. |
+| Intro memory | `survivorLedger.introSeen` is its own local storage key, outside the game save, so "Open a new book" never brings the intro back. |
+| Rules page | JC approved Option B: a plain reference form, "How the book works", with boxed sections. No story, Bishop, event timing or endings. Numbers are read from the loaded data (actions per day, Missing days, daily Water and Food use). |
+| Rules button | A "?" button (44px, label "How the book works") sits in the header on every screen. Opening it costs no action and changes no game state. Escape closes it. |
 | Survival | Water or food reaching zero is **Game Over**. |
 | Missing (MVP) | Missing contacts cannot return. |
 | Betrayals | Static's and Maya's betrayals are triggered by events. |
@@ -823,4 +827,5 @@ Everything here is **not in the MVP**. Items listed in earlier sections are gath
 4. ~~Build the engine (Stage 1)~~ DONE: `survivor-ledger/` (see `ENGINE_README.md`). Simulation tests pass. The NEW engine rules are approved.
 5. ~~Draw the four missing mockups~~ SKIPPED by JC's choice. The real screens were built in HTML and CSS instead.
 6. ~~Stage 2: HTML and CSS shell~~ DONE: `index.html`, `css/style.css`, `js/ui/views.js`, `js/ui/app.js`. Ledger, Contact Card, Places, Memorial, Event pop-up, End Day summary, Journal, Help, Trade form and Ending screens are wired to the engine. Checked in headless Chrome at 390px and 320px wide.
-7. Stage 3: play-test on a real phone, polish, deploy to GitHub Pages
+7. Intro pop-up and "How the book works" rules page: BUILT (`introSheet`, `rulesSheet` in `js/ui/views.js`, wiring in `js/ui/app.js`, styles in `css/style.css`). **Not yet checked:** Node and Python were missing on the build machine, so `node tests/simulate.mjs 300` and the browser checks at 390px and 320px still need to be run.
+8. Stage 3: play-test on a real phone, polish, deploy to GitHub Pages

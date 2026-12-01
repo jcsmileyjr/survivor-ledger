@@ -39,7 +39,8 @@ export function header(state, data, { back = null } = {}) {
     : '';
   return `<header class="hdr">
     <div class="hdr__top">${left}<div class="hdr__day">DAY ${state.day}</div>
-      <div class="hdr__right"><span class="label">Actions</span><div class="dots" role="img" aria-label="Actions left today: ${state.actionsLeft} of ${data.config.actionsPerDay}">${dots}</div></div></div>
+      <div class="hdr__right"><span class="label">Actions</span><div class="dots" role="img" aria-label="Actions left today: ${state.actionsLeft} of ${data.config.actionsPerDay}">${dots}</div>
+        <button class="rulesbtn" type="button" data-act="open-rules" aria-label="How the book works">?</button></div></div>
     <div class="supplies" role="group" aria-label="Supplies">${supplies}</div>
     <svg class="torn" viewBox="0 0 430 10" preserveAspectRatio="none" aria-hidden="true"><path d="${TORN}" fill="#F1E9D6" stroke="#22273A" stroke-opacity="0.25"/></svg>
   </header>`;
@@ -262,7 +263,54 @@ export function journalSheet(state) {
   return sheet(`<h2>Journal</h2><ul class="journal-list">${rows}</ul><button class="btn" type="button" data-act="close-sheet">Close</button>`, { label: 'Journal' });
 }
 
-const supplyOptions = (data, state, sel) => data.supplies.map((s) => `<option value="${s.id}" ${s.id === sel ? 'selected' : ''}>${esc(s.name)} (you have ${state.supplies[s.id]})</option>`).join('');
+// ---------- intro and rules ----------
+
+// The three story pages, in the survivor's voice. Each page is under 60 words.
+const INTRO_PAGES = [
+  { cover: 'PROPERTY OF: Officer (ret.)', lines: ['Day 1. Opened a new book. Old habit. Write it down or it didn\'t happen.'] },
+  { lines: ['The badge doesn\'t mean much now. People still call me Officer. Some say it like a joke. Some say it like a plea.', 'Nobody\'s keeping records anymore. I am. Names. Skills. Who owes what. Who lied.'] },
+  { lines: ['One question runs the whole book. Can I trust this person with my life?', 'Most of what I write down will check out. Not all of it. I\'ll find out which.'] },
+];
+
+// page is 1, 2 or 3. The page number is written out ("1 of 3"), so it never relies on color.
+export function introSheet(page) {
+  const p = INTRO_PAGES[page - 1];
+  const last = page === INTRO_PAGES.length;
+  const buttons = last
+    ? `<button class="btn btn--solid" type="button" data-act="intro-start">Start the book</button>
+       <button class="linkbtn" type="button" data-act="intro-rules">How the book works</button>`
+    : `<button class="btn btn--solid" type="button" data-act="intro-next">Next</button>
+       <button class="linkbtn" type="button" data-act="intro-skip">Skip</button>`;
+  return sheet(`<div class="intro">
+      ${p.cover ? `<p class="intro__cover">${esc(p.cover)}</p>` : ''}
+      <div class="intro__text">${p.lines.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
+      <p class="intro__page">${page} of ${INTRO_PAGES.length}</p>
+      <div class="intro__buttons">${buttons}</div>
+    </div>`, { full: true, label: 'Inside cover' });
+}
+
+// A plain reference form. Numbers come from the loaded data so they cannot drift from the engine.
+// The costs of 1 Battery and 1 Fuel are fixed in actions.js (not in the data), so they are written out here.
+export function rulesSheet(data) {
+  const n = data.config.actionsPerDay;
+  const missing = data.config.missingAfterDays;
+  const daily = data.supplies.find((s) => s.id === 'water').dailyUse;
+  const box = (title, text) => `<section class="rules__box"><h3>${title}</h3><p>${text}</p></section>`;
+  return sheet(`<div class="rules">
+      <h2>How the book works</h2>
+      ${box('Each day', `${n} actions. Radio check-in (1 Battery). Visit (1 Fuel). Trade. Give help. Reading and notes are free. End Day when finished. Unused actions are lost.`)}
+      ${box('Trust, 1 to 5', `1 hostile, 5 ally. It rises one step at a time through radio check-ins, help and generous trades, once per contact per day. Visiting does not raise it. Their faction can add or subtract 1 from the number shown.`)}
+      ${box('Supplies', `Water and Food drop ${daily} a day. Either at 0 ends the book. Medicine, Fuel, Batteries and Scrap are spent on actions and trades.`)}
+      ${box('Contacts', `They eat too. A contact with no Food dies. Giving Food feeds them. A hungry contact shows a warning.`)}
+      ${box('Missing', `${missing} days without contact and a name is marked Missing for good. A visit counts as contact for everyone at that place.`)}
+      ${box('Visits', `They can introduce new people and turn up supplies. Hostile contacts may be waiting.`)}
+      ${box('When something happens', `It has to be answered before the day moves on.`)}
+    </div>
+    <button class="linkbtn" type="button" data-act="open-intro">Inside cover</button>
+    <button class="btn" type="button" data-act="close-sheet">Close</button>`, { label: 'How the book works' });
+}
+
+const supplyOptions =(data, state, sel) => data.supplies.map((s) => `<option value="${s.id}" ${s.id === sel ? 'selected' : ''}>${esc(s.name)} (you have ${state.supplies[s.id]})</option>`).join('');
 
 export function helpSheet(state, data, id) {
   return sheet(`<h2>Give help to ${esc(E.nameOf(state, data, id))}</h2>

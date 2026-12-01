@@ -5,8 +5,25 @@ import * as V from './views.js';
 const root = document.getElementById('app');
 let data;
 let state;
-const ui = { filter: { kind: null, value: null }, sheet: null, sheetId: null, summary: null, result: null, pick: null, toast: null };
+const ui = { filter: { kind: null, value: null }, sheet: null, sheetId: null, summary: null, result: null, pick: null, toast: null, intro: null };
 let toastTimer = null;
+
+// ---------- intro memory ----------
+// Kept under its own key, outside the game save, so "Open a new book" never brings the intro back.
+const INTRO_KEY = 'survivorLedger.introSeen';
+
+function introSeen() {
+  try { return localStorage.getItem(INTRO_KEY) === '1'; } catch { return false; }
+}
+
+function markIntroSeen() {
+  try { localStorage.setItem(INTRO_KEY, '1'); } catch { /* storage blocked: the intro may show again, nothing breaks */ }
+}
+
+function closeIntro() {
+  ui.intro = null;
+  markIntroSeen();
+}
 
 // ---------- saving ----------
 
@@ -47,6 +64,8 @@ function render() {
   else if (ui.result) overlay = V.resultSheet(ui.result);
   else if (ui.summary) overlay = V.summarySheet(state, data, ui.summary);
   else if (state.pendingEvents.length) overlay = V.eventSheet(state, data, ui);
+  else if (ui.intro) overlay = V.introSheet(ui.intro);
+  else if (ui.sheet === 'rules') overlay = V.rulesSheet(data);
   else if (ui.sheet === 'journal') overlay = V.journalSheet(state);
   else if (ui.sheet === 'help') overlay = V.helpSheet(state, data, ui.sheetId);
   else if (ui.sheet === 'trade') overlay = V.tradeSheet(state, data, ui.sheetId);
@@ -113,6 +132,11 @@ root.addEventListener('click', (e) => {
   if (act === 'close-sheet') { ui.sheet = null; return render(); }
   if (act === 'open-trade') { ui.sheet = 'trade'; ui.sheetId = id; return render(); }
   if (act === 'open-help') { ui.sheet = 'help'; ui.sheetId = id; return render(); }
+  if (act === 'open-rules') { ui.sheet = 'rules'; return render(); }
+  if (act === 'open-intro') { ui.sheet = null; ui.intro = 1; return render(); }
+  if (act === 'intro-next') { ui.intro += 1; return render(); }
+  if (act === 'intro-skip' || act === 'intro-start') { closeIntro(); return render(); }
+  if (act === 'intro-rules') { closeIntro(); ui.sheet = 'rules'; return render(); }
   if (act === 'new-book') { if (confirm('Close this book and open a new one? The current one is lost.')) startNewGame(); return; }
   if (act === 'start-over') return startNewGame();
 
@@ -163,7 +187,7 @@ root.addEventListener('input', (e) => {
 root.addEventListener('change', (e) => { if (e.target.closest('form[data-form="trade"]')) updateVerdict(); });
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && ui.sheet && !state.pendingEvents.length && !state.ending && !ui.summary) { ui.sheet = null; render(); }
+  if (e.key === 'Escape' && ui.sheet && !ui.intro &&!state.pendingEvents.length && !state.ending && !ui.summary) { ui.sheet = null; render(); }
 });
 window.addEventListener('hashchange', () => { ui.sheet = null; render(); });
 
@@ -173,6 +197,8 @@ try {
   data = await E.loadData('./data/');
   state = E.loadGame(localStorage) ?? E.newGame(data);
   save();
+  // First visit only. A saved game with an ending or a waiting event is never covered by it.
+  if (!introSeen() && !state.ending && !state.pendingEvents.length) ui.intro = 1;
   render();
 } catch (err) {
   root.innerHTML = `<p class="fatal">The book will not open. ${V.esc(err.message)}<br><br>If you opened this file by double-clicking it, run a small local server instead (for example <code>python -m http.server</code>) and open the address it prints.</p>`;

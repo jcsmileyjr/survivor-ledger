@@ -61,6 +61,9 @@ button:disabled { cursor: not-allowed; }
 .supplies b { display: block; font-family: var(--hand); font-size: 24px; line-height: 26px; }
 .supplies span { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; color: var(--pencil); }
 .supplies .low b { color: var(--red-text); text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 3px; text-underline-offset: 2px; }
+.rulesbtn { flex: none; width: 44px; height: 44px; margin-right: -8px; background: none; border: 2px solid var(--ink); border-radius: 50%; font-family: var(--hand); font-weight: 700; font-size: 24px; line-height: 1; }
+/* very narrow phones: drop the word "Actions" (the dots keep their spoken label) so the header does not crowd */
+@media (max-width: 359px) { .hdr__right .label { display: none; } .hdr__right { gap: 8px; } }
 .torn { position: absolute; left: 0; bottom: -11px; width: 100%; height: 10px; pointer-events: none; }
 
 /* ---------- screens ---------- */
@@ -184,3 +187,17 @@ button:disabled { cursor: not-allowed; }
 .toast { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 30; width: calc(100% - 28px); max-width: 400px; padding: 10px 14px; background: var(--ink); color: var(--paper); font-family: var(--hand); font-size: 17px; line-height: 23px; box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.3); }
 .toast--error { background: var(--red-text); font-family: var(--sans); font-size: 14px; }
 .fatal { padding: 24px; font-family: var(--hand); font-size: 20px; }
+
+/* ---------- intro (inside cover) ---------- */
+.intro { display: flex; flex-direction: column; gap: 18px; }
+.intro__cover { align-self: flex-start; margin: 0; padding: 6px 10px; border: 2px solid var(--ink); font-size: 12px; font-weight: 700; letter-spacing: 1.5px; }
+.intro__text p { margin: 0 0 14px; font-family: var(--hand); font-size: 22px; line-height: 30px; }
+.intro__page { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; color: var(--pencil); }
+.intro__buttons { display: flex; flex-direction: column; gap: 6px; }
+
+/* ---------- rules: a plain form taped inside the book ---------- */
+.rules { display: flex; flex-direction: column; gap: 10px; padding: 12px; background: var(--paper-pale); border: 1px solid var(--manila-edge); box-shadow: var(--shadow); }
+.rules h2 { text-align: center; border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
+.rules__box { padding: 8px 10px; border: 1.5px solid var(--ink); background: var(--paper); }
+.rules__box h3 { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--pencil); }
+.rules__box p { margin: 0; font-size: 16px; line-height: 24px; }
