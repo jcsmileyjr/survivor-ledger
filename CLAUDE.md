@@ -71,7 +71,7 @@ Draft text:
 - Page 2: "The badge doesn't mean much now. People still call me Officer. Some say it like a joke. Some say it like a plea. Nobody's keeping records anymore. I am. Names. Skills. Who owes what. Who lied."
 - Page 3: "One question runs the whole book. Can I trust this person with my life? Most of what I write down will check out. Not all of it. I'll find out which." Button: **Start the book**.
 
-**2. Rules page (Option B, plain reference).** A clean "form taped inside the notebook", with ruled lines and boxed sections, labeled "How the book works". Plain wording is allowed here because it is a reference, but keep it short and still avoid game words. Reachable any time from the header or Help (extend the existing Help sheet). Draft sections:
+**2. Rules page (Option B, plain reference).** A clean "form taped inside the notebook", with ruled lines and boxed sections, labeled "How the book works". Plain wording is allowed here because it is a reference, but keep it short and still avoid game words. Reachable any time from the header or Help (add a new rules sheet opened from a header button). Draft sections:
 - **Each day:** 3 actions. Radio check-in (1 Battery). Visit (1 Fuel). Trade. Give help. Reading and notes are free. End Day when finished. Unused actions are lost.
 - **Trust, 1 to 5:** 1 hostile, 5 ally. It rises one step at a time through radio check-ins, help and generous trades, once per contact per day. Visiting does not raise it. Their faction can add or subtract 1 from the number shown.
 - **Supplies:** Water and Food drop 1 a day. Either at 0 ends the book. Medicine, Fuel, Batteries and Scrap are spent on actions and trades.
