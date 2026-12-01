@@ -63,7 +63,8 @@ button:disabled { cursor: not-allowed; }
 .supplies .low b { color: var(--red-text); text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 3px; text-underline-offset: 2px; }
 .rulesbtn { flex: none; width: 44px; height: 44px; margin-right: -8px; background: none; border: 2px solid var(--ink); border-radius: 50%; font-family: var(--hand); font-weight: 700; font-size: 24px; line-height: 1; }
 /* very narrow phones: drop the word "Actions" (the dots keep their spoken label) so the header does not crowd */
-@media (max-width: 359px) { .hdr__right .label { display: none; } .hdr__right { gap: 8px; } }
+.hdr__day { white-space: nowrap; }
+@media (max-width: 359px) { .hdr__right .label { display: none; } .hdr__right { gap: 8px; } .hdr__day { font-size: 32px; } .back { padding-right: 4px; } }
 .torn { position: absolute; left: 0; bottom: -11px; width: 100%; height: 10px; pointer-events: none; }
 
 /* ---------- screens ---------- */
