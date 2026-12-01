@@ -1,0 +1,7 @@
+{
+  "name": "survivor-ledger",
+  "version": "0.1.0",
+  "description": "Apocalypse Survivor Network: a contact manager with a twist (engine, stage 1)",
+  "type": "module",
+  "scripts": { "test": "node tests/simulate.mjs" }
+}

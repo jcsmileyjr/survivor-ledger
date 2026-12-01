@@ -1,0 +1,656 @@
+{
+  "meta": {
+    "title": "Apocalypse Survivor Network: game data (static content)",
+    "version": "0.4.0",
+    "source": "MVP_Planning.md",
+    "note": "Static content that never changes during a game. Draft numbers approved by JC (v0.2.0)."
+  },
+  "config": {
+    "actionsPerDay": 3,
+    "missingAfterDays": 3,
+    "trust": {
+      "min": 1,
+      "max": 5,
+      "start": 3,
+      "labels": {
+        "1": "Hostile",
+        "2": "Wary",
+        "3": "Neutral",
+        "4": "Friend",
+        "5": "Ally"
+      }
+    },
+    "contactFood": {
+      "min": 0,
+      "max": 5,
+      "decayEveryDays": 2,
+      "decayAmount": 1,
+      "warnAt": 1,
+      "deadAt": 0,
+      "villainExempt": true,
+      "decayOnlyKnownContacts": true,
+      "startRange": [
+        3,
+        5
+      ],
+      "startRandomAtNewGame": true,
+      "slowDecayEveryDays": 4,
+      "slowDecaySkills": [
+        "farmer",
+        "cook"
+      ],
+      "note": "Contacts with any slow-decay skill lose 1 food every 4 days. Everyone else loses 1 every 2 days. Villain exempt."
+    },
+    "standing": {
+      "average": "base trust of Active members, rounded to the nearest whole number",
+      "bands": [
+        {
+          "label": "hostile",
+          "min": 1,
+          "max": 1,
+          "modifier": -1
+        },
+        {
+          "label": "neutral",
+          "min": 2,
+          "max": 4,
+          "modifier": 0
+        },
+        {
+          "label": "allied",
+          "min": 5,
+          "max": 5,
+          "modifier": 1
+        }
+      ]
+    },
+    "endingChecks": {
+      "exposed": {
+        "honestDamStandingAtLeast": 5
+      },
+      "escape": {
+        "fuelAtLeast": 5
+      }
+    },
+    "storySchedule": {
+      "betrayalWindow": {
+        "minDay": 4,
+        "maxDay": 10
+      },
+      "revealMinGapDaysAfterLastBetrayal": 2,
+      "betrayalsNeverOnSameDay": true
+    },
+    "locationDangerMultiplier": {
+      "low": 0.75,
+      "medium": 1.0,
+      "high": 1.5
+    },
+    "confrontation": {
+      "chanceOnVisit": 0.6,
+      "cooldownDays": 3,
+      "flee": {
+        "supplies": {
+          "fuel": 1
+        }
+      },
+      "negotiate": {
+        "anyOf": [
+          {
+            "supplies": {
+              "scrap": 2
+            }
+          },
+          {
+            "supplies": {
+              "medicine": 1
+            }
+          }
+        ]
+      },
+      "fight": {
+        "needsAllyAtSameLocationWithShownTrustAtLeast": 4
+      },
+      "ifNoChoiceAvailable": "cornered"
+    },
+    "placement": {
+      "villainStartLocation": "dam",
+      "emptyAtStart": [
+        "shelter"
+      ],
+      "everyOtherPopulatedLocationGetsAtLeast": 1,
+      "startingLedger": "one random character from each populated location, with the villain always chosen at the Dam"
+    },
+    "statuses": {
+      "unknown": {
+        "label": "Unknown",
+        "becomesActiveAfter": "first radio check-in, trade, or help"
+      },
+      "active": {
+        "label": "Active"
+      },
+      "injured": {
+        "label": "Injured",
+        "note": "No source in the MVP yet"
+      },
+      "missing": {
+        "label": "Missing",
+        "permanent": true
+      },
+      "dead": {
+        "label": "Dead",
+        "permanent": true
+      }
+    },
+    "derivedStatuses": [
+      {
+        "id": "hostile",
+        "rule": "status is active or unknown, and shown trust is 1"
+      }
+    ],
+    "actions": {
+      "radioCheckIn": {
+        "cost": {
+          "actions": 1,
+          "supplies": {
+            "batteries": 1
+          }
+        },
+        "effects": [
+          "reset last seen for that contact",
+          "base trust +1"
+        ],
+        "limit": "once per contact per day"
+      },
+      "visit": {
+        "cost": {
+          "actions": 1,
+          "supplies": {
+            "fuel": 1
+          }
+        },
+        "effects": [
+          "reset last seen for everyone at that location",
+          "can introduce a new contact",
+          "can find supplies (see locations.visitYield)",
+          "can trigger a location event or confrontation"
+        ],
+        "limit": "once per location per day"
+      },
+      "trade": {
+        "cost": {
+          "actions": 1
+        },
+        "effects": [
+          "swap supplies with a contact",
+          "base trust shifts with how fair the trade is (see supplies.value)",
+          "giving Food raises that contact's food by 1 per Food"
+        ],
+        "limit": "once per contact per day"
+      },
+      "giveHelp": {
+        "cost": {
+          "actions": 1
+        },
+        "effects": [
+          "give supplies or medicine",
+          "base trust +1",
+          "giving Food raises that contact's food by 1 per Food"
+        ],
+        "limit": "once per contact per day"
+      },
+      "verifyRumor": {
+        "cost": {
+          "actions": 1
+        },
+        "effects": [
+          "reveals whether a rumor is true (see event 1)"
+        ],
+        "limit": "once per rumor"
+      },
+      "searchMissing": {
+        "cost": {
+          "actions": 1
+        },
+        "effects": [
+          "look at a missing contact's last known spot (see event 6)"
+        ],
+        "limit": "once per missing contact per day"
+      }
+    },
+    "visit": {
+      "introduceChance": 0.75,
+      "note": "Chance a Visit introduces one unmet contact who lives at that location. New draft number."
+    },
+    "trade": {
+      "maxPerTrade": 3,
+      "note": "Draft: a trade is accepted only if what the player gives is worth at least what they get. Generous trades raise trust by 1."
+    },
+    "keepAtLeast": {
+      "water": 1,
+      "food": 1,
+      "note": "Draft: gifts and trades may not take water or food below 1, so a player cannot end the game by giving everything away."
+    }
+  },
+  "supplies": [
+    {
+      "id": "water",
+      "name": "Water",
+      "start": 12,
+      "dailyUse": 1,
+      "gameOverAtZero": "starvation",
+      "value": 1
+    },
+    {
+      "id": "food",
+      "name": "Food",
+      "start": 12,
+      "dailyUse": 1,
+      "gameOverAtZero": "starvation",
+      "value": 1
+    },
+    {
+      "id": "medicine",
+      "name": "Medicine",
+      "start": 3,
+      "dailyUse": 0,
+      "value": 3
+    },
+    {
+      "id": "fuel",
+      "name": "Fuel",
+      "start": 4,
+      "dailyUse": 0,
+      "value": 2
+    },
+    {
+      "id": "batteries",
+      "name": "Batteries",
+      "start": 4,
+      "dailyUse": 0,
+      "value": 2
+    },
+    {
+      "id": "scrap",
+      "name": "Scrap",
+      "start": 6,
+      "dailyUse": 0,
+      "value": 1
+    }
+  ],
+  "skills": [
+    {
+      "id": "medic",
+      "name": "Medic"
+    },
+    {
+      "id": "mechanic",
+      "name": "Mechanic"
+    },
+    {
+      "id": "farmer",
+      "name": "Farmer"
+    },
+    {
+      "id": "scavenger",
+      "name": "Scavenger"
+    },
+    {
+      "id": "radio_operator",
+      "name": "Radio Operator"
+    },
+    {
+      "id": "fighter",
+      "name": "Fighter"
+    },
+    {
+      "id": "cook",
+      "name": "Cook"
+    },
+    {
+      "id": "scout",
+      "name": "Scout"
+    }
+  ],
+  "factions": [
+    {
+      "id": "dam",
+      "name": "Dam Settlement",
+      "description": "Organized, cautious, shares medicine."
+    },
+    {
+      "id": "traders",
+      "name": "Traders",
+      "description": "Neutral, deals in all supplies."
+    },
+    {
+      "id": "raiders",
+      "name": "Raiders",
+      "description": "Hostile, take what they want."
+    },
+    {
+      "id": "independents",
+      "name": "Independents",
+      "description": "Loners, unpredictable."
+    }
+  ],
+  "locations": [
+    {
+      "id": "shelter",
+      "name": "Your Shelter",
+      "danger": "low",
+      "residents": false,
+      "eventTags": [
+        "arrival",
+        "home"
+      ],
+      "visitYield": null
+    },
+    {
+      "id": "dam",
+      "name": "The Dam",
+      "danger": "low",
+      "residents": true,
+      "eventTags": [
+        "settlement"
+      ],
+      "visitYield": {
+        "supply": "water",
+        "amount": 3,
+        "chance": 0.7
+      }
+    },
+    {
+      "id": "pharmacy",
+      "name": "Old Pharmacy",
+      "danger": "medium",
+      "residents": true,
+      "eventTags": [
+        "medicine",
+        "raider_offer"
+      ],
+      "visitYield": {
+        "supply": "medicine",
+        "amount": 1,
+        "chance": 0.7
+      }
+    },
+    {
+      "id": "tower",
+      "name": "Radio Tower",
+      "danger": "medium",
+      "residents": true,
+      "eventTags": [
+        "rumor",
+        "signal"
+      ],
+      "visitYield": {
+        "supply": "batteries",
+        "amount": 2,
+        "chance": 0.7
+      }
+    },
+    {
+      "id": "farmstead",
+      "name": "Farmstead",
+      "danger": "low",
+      "residents": true,
+      "eventTags": [
+        "trade",
+        "food"
+      ],
+      "visitYield": {
+        "supply": "food",
+        "amount": 3,
+        "chance": 0.7
+      }
+    },
+    {
+      "id": "overpass",
+      "name": "Highway Overpass",
+      "danger": "high",
+      "residents": true,
+      "eventTags": [
+        "rumor",
+        "raid",
+        "missing"
+      ],
+      "visitYield": {
+        "supply": "fuel",
+        "amount": 2,
+        "chance": 0.7
+      }
+    }
+  ],
+  "characters": [
+    {
+      "id": "maya",
+      "name": "Maya",
+      "skills": [
+        "medic",
+        "cook"
+      ],
+      "defaultLocation": "dam",
+      "faction": "dam",
+      "trueFaction": "raiders",
+      "roles": [
+        "agent"
+      ],
+      "startTrust": 3,
+      "startFood": "random",
+      "address": "respectful",
+      "hook": "Betrays. Seems the most trustworthy until she isn't."
+    },
+    {
+      "id": "dave",
+      "name": "Dave",
+      "skills": [
+        "scavenger",
+        "radio_operator"
+      ],
+      "defaultLocation": "overpass",
+      "faction": "independents",
+      "trueFaction": "independents",
+      "roles": [
+        "rumorSource"
+      ],
+      "startTrust": 3,
+      "startFood": "random",
+      "address": "casual, a little ironic",
+      "hook": "Shares rumors, not always true."
+    },
+    {
+      "id": "ortiz",
+      "name": "Ortiz",
+      "skills": [
+        "mechanic",
+        "fighter"
+      ],
+      "defaultLocation": "farmstead",
+      "faction": "dam",
+      "trueFaction": "dam",
+      "roles": [],
+      "startTrust": 3,
+      "startFood": "random",
+      "address": "neutral",
+      "hook": "Owes you a favor."
+    },
+    {
+      "id": "static",
+      "name": "Static",
+      "skills": [
+        "radio_operator",
+        "scavenger"
+      ],
+      "defaultLocation": "tower",
+      "faction": "independents",
+      "trueFaction": "raiders",
+      "roles": [
+        "agent"
+      ],
+      "startTrust": 3,
+      "startFood": "random",
+      "address": "flat",
+      "hook": "Betrays. Never gives a real name."
+    },
+    {
+      "id": "rhea",
+      "name": "Rhea",
+      "skills": [
+        "fighter",
+        "scout"
+      ],
+      "defaultLocation": "pharmacy",
+      "faction": "raiders",
+      "trueFaction": "raiders",
+      "roles": [
+        "recruiter"
+      ],
+      "startTrust": 3,
+      "startFood": "random",
+      "address": "smirking",
+      "hook": "Friendly now, offers to recruit you."
+    },
+    {
+      "id": "old_tom",
+      "name": "Old Tom",
+      "skills": [
+        "farmer",
+        "mechanic"
+      ],
+      "defaultLocation": "farmstead",
+      "faction": "traders",
+      "trueFaction": "traders",
+      "roles": [],
+      "startTrust": 3,
+      "startFood": "random",
+      "address": "neutral",
+      "hook": "Trades fairly, holds grudges."
+    },
+    {
+      "id": "lin",
+      "name": "Lin",
+      "skills": [
+        "scout",
+        "farmer"
+      ],
+      "defaultLocation": "overpass",
+      "faction": "traders",
+      "trueFaction": "traders",
+      "roles": [
+        "honestSource"
+      ],
+      "startTrust": 3,
+      "startFood": "random",
+      "address": "neutral",
+      "hook": "Knows every route."
+    },
+    {
+      "id": "bishop",
+      "name": "Bishop",
+      "skills": [
+        "cook",
+        "medic"
+      ],
+      "defaultLocation": "dam",
+      "faction": "dam",
+      "trueFaction": "raiders",
+      "roles": [
+        "villain"
+      ],
+      "startTrust": 3,
+      "startFood": null,
+      "address": "polite, unsettling",
+      "hook": "Secret: he is the Raider faction leader, hiding inside the Dam."
+    }
+  ],
+  "strangerGenerator": {
+    "names": [
+      "Cole",
+      "Priya",
+      "Wren",
+      "Jonah",
+      "Mara",
+      "Tobias"
+    ],
+    "skillCount": 2,
+    "faction": "independents",
+    "startTrust": 3,
+    "startFood": 3,
+    "checksOutChance": 0.7
+  },
+  "newVillainFallback": {
+    "name": "Cade",
+    "skills": [
+      "fighter",
+      "scout"
+    ],
+    "faction": "dam",
+    "trueFaction": "raiders",
+    "location": "random populated location",
+    "arrives": "through an Arrival event"
+  },
+  "endings": [
+    {
+      "id": "starvation",
+      "name": "Starvation",
+      "type": "gameOver",
+      "trigger": "Water or food reaches 0 on any day",
+      "screen": [
+        "DAY {day}.",
+        "The {supply} ran out. That's the whole report.",
+        "{contacts_alive} people in this book were still out there. Someone else will have to check on them.",
+        "End of entry."
+      ]
+    },
+    {
+      "id": "bishops_victory",
+      "name": "Bishop's Victory",
+      "type": "gameOver",
+      "trigger": "Event 7: confront, or warn or flee without meeting the requirement",
+      "screen": [
+        "DAY {day}.",
+        "{betrayer_1}. Then {betrayer_2}. Then {villain}.",
+        "A pattern, if you count. I counted. A day late.",
+        "Whoever finds this: the names are in order. Start there."
+      ]
+    },
+    {
+      "id": "exposed",
+      "name": "Exposed",
+      "type": "win",
+      "trigger": "Event 7: warn the Settlement with honest Dam standing 5",
+      "screen": [
+        "DAY {day}.",
+        "Told the Dam everything. Dates, names, the missing supplies.",
+        "{villain} had an explanation. Then another. Then nothing left.",
+        "Case closed. Mostly. There's still the water situation."
+      ]
+    },
+    {
+      "id": "escape",
+      "name": "Escape",
+      "type": "neutral",
+      "trigger": "Event 7: flee with 5 Fuel",
+      "screen": [
+        "DAY {day}.",
+        "Left before dawn. Burned the fuel I'd been guarding.",
+        "Behind me: {villain}'s people, and a book of names I couldn't keep.",
+        "Ahead: road. Possibly more road.",
+        "Wrote the route down. Someone might follow."
+      ]
+    },
+    {
+      "id": "cornered",
+      "name": "Cornered",
+      "type": "gameOver",
+      "trigger": "A hostile confrontation where the player cannot flee, negotiate, or fight",
+      "screen": [
+        "DAY {day}.",
+        "{hostile_contact} was waiting at {location}. Of course they were.",
+        "No Fuel. Nothing to trade. Nobody at my side.",
+        "I've stood where they're standing. It looked different from there."
+      ]
+    }
+  ],
+  "endingButtonLabel": "Open a new book"
+}

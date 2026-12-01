@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Survivor Ledger: engine test page (developer tool)</title>
+  <style>
+    body { font: 14px/1.4 system-ui, sans-serif; margin: 16px; max-width: 760px; background: #F1E9D6; color: #22273A; }
+    button { font: inherit; padding: 6px 10px; margin: 2px 4px 2px 0; }
+    pre { background: #fff8; border: 1px solid #9FB4C7; padding: 8px; overflow: auto; max-height: 260px; }
+    h1 { font-size: 18px; } h2 { font-size: 15px; margin: 14px 0 4px; }
+  </style>
+</head>
+<body>
+  <h1>Survivor Ledger: engine test page (developer tool) (Stage 1)</h1>
+  <p>No screens yet. This page only runs the engine so you can watch it work. Open it through a local server (for example <code>python -m http.server</code>), not by double-clicking the file.</p>
+  <div>
+    <button id="new">Open a new book</button>
+    <button id="end">End Day</button>
+    <button id="radio">Radio a random contact</button>
+    <button id="visit">Visit a random location</button>
+    <button id="reset">Clear save</button>
+  </div>
+  <h2>Day, supplies, ending</h2><pre id="status"></pre>
+  <h2>Waiting event</h2><pre id="event"></pre><div id="choices"></div>
+  <h2>Ledger</h2><pre id="ledger"></pre>
+  <h2>Journal (newest first)</h2><pre id="journal"></pre>
+  <script type="module">
+    import * as E from './js/engine.js';
+    const $ = (id) => document.getElementById(id);
+    let data, state;
+
+    const save = () => E.saveGame(state, localStorage);
+    const say = (e) => alert(e.message);
+
+    function show() {
+      const end = E.renderEnding(state, data);
+      $('status').textContent = `Day ${state.day} | actions left ${state.actionsLeft}\n` +
+        Object.entries(state.supplies).map(([k, v]) => `${k}: ${v}`).join('  ') +
+        (end ? `\n\nENDING: ${end.name} (${end.type})\n` + end.lines.join('\n') : '');
+      const item = state.pendingEvents[0];
+      $('event').textContent = item ? E.renderScene(state, data, item).map((l) => (l.speaker ? l.speaker + ': ' : '') + l.text).join('\n') : '(none)';
+      $('choices').replaceChildren();
+      if (item && !end) {
+        for (const c of E.listChoices(state, data, item)) {
+          const subs = c.subChoices ?? [{ id: null, label: c.label, ok: c.ok, reason: c.reason }];
+          for (const s of subs) {
+            const b = document.createElement('button');
+            b.textContent = c.subChoices ? `${c.label}: ${s.label}` : c.label;
+            b.disabled = !s.ok; b.title = s.reason || '';
+            b.onclick = () => { try { E.chooseOption(state, data, item.uid, c.id, s.id); save(); show(); } catch (e) { say(e); } };
+            $('choices').append(b);
+          }
+        }
+      }
+      $('ledger').textContent = Object.keys(state.contacts).filter((id) => state.contacts[id].known).map((id) => {
+        const c = state.contacts[id];
+        return `${E.nameOf(state, data, id).padEnd(8)} ${c.status.padEnd(8)} trust ${c.baseTrust} (shown ${E.shownTrust(state, data, id)})  food ${c.food ?? '-'}  at ${E.locationName(data, c.location)}  last seen day ${c.lastSeenDay}`;
+      }).join('\n');
+      $('journal').textContent = state.journal.slice().reverse().map((j) => j.text).join('\n');
+    }
+
+    const start = (s) => { state = s; save(); show(); };
+    try {
+      data = await E.loadData('./data/');
+      start(E.loadGame(localStorage) ?? E.newGame(data));
+    } catch (e) { $('status').textContent = 'Could not start: ' + e.message; }
+
+    $('new').onclick = () => start(E.newGame(data));
+    $('reset').onclick = () => { E.clearSave(localStorage); start(E.newGame(data)); };
+    $('end').onclick = () => { try { E.endDay(state, data); save(); show(); } catch (e) { say(e); } };
+    const known = () => Object.keys(state.contacts).filter((id) => state.contacts[id].known && ['active', 'injured', 'unknown'].includes(state.contacts[id].status));
+    $('radio').onclick = () => { try { const ids = known(); E.radioCheckIn(state, data, ids[Math.floor(Math.random() * ids.length)]); save(); show(); } catch (e) { say(e); } };
+    $('visit').onclick = () => { try { const l = data.locations.filter((x) => x.residents); E.visit(state, data, l[Math.floor(Math.random() * l.length)].id); save(); show(); } catch (e) { say(e); } };
+  </script>
+</body>
+</html>

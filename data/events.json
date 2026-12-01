@@ -1,0 +1,1350 @@
+{
+  "meta": {
+    "title": "Apocalypse Survivor Network: events",
+    "version": "0.3.0",
+    "note": "8 MVP events plus 1 template event (confrontation). Costs, odds, and effects are approved by JC (v0.2.0). Journal text is the survivor's first-person voice. Scene text is what the player reads in the event pop-up.",
+    "whenKeys": {
+      "flag": "object of flag name to expected value, checked against game flags and the rolls made when the event fired",
+      "available": "list of contact ids that must be known and Active (or Unknown)",
+      "check": "a check object, for example { type: 'honestDamStanding', gte: 5 } or { type: 'supply', id: 'fuel', gte: 5 }"
+    },
+    "effectOps": [
+      "trust: change a contact's BASE trust, clamped to 1-5 { target, delta }",
+      "trustGroup: change base trust for every member of a group { group: 'honestDam', delta }",
+      "supply: change the player's supply { id, delta }, never below 0",
+      "supplyRandom: gain from a random supply in a list { from[], delta }",
+      "food: change a contact's food { target, delta }",
+      "scoreTip: add to a contact's right/wrong tally { target, result }",
+      "setFlag: set a game flag { flag, value }",
+      "reveal: set a contact's visible faction to their true faction { target }",
+      "visit: do the Visit action's side effects at a location { location }",
+      "addToLedger: make a contact known { target }",
+      "removeContact: the contact leaves and is not added { target }",
+      "revealSkills: show a contact's skills on their card { target }",
+      "memorial: move a contact to the Memorial { target, cause }",
+      "cooldown: block a contact from confronting again { target, days }",
+      "endGame: stop the game with an ending { ending }"
+    ]
+  },
+  "journal": {
+    "e1_look_true": "Day {day}. Crossed the bridge on foot. Held fine. Dave: 1 for 1.",
+    "e1_look_false": "Day {day}. The bridge is gone. Burned a Fuel finding out. Dave: 0 for 1.",
+    "e1_radio_lin_true": "Day {day}. Radioed Lin. Bridge is fine. Checks out.",
+    "e1_radio_lin_false": "Day {day}. Radioed Lin. Bridge is out. Dave: 0 for 1.",
+    "e1_radio_disagree": "Day {day}. Lin says {lin_says}. Static says {static_says}. Two statements. One doesn't check out.",
+    "e1_radio_static": "Day {day}. Static says the bridge is {answer}. One witness. That's a rumor, not a statement.",
+    "e1_press": "Day {day}. Dave swears he saw it. He swore it too fast. Noted.",
+    "e1_press_cant_tell": "Day {day}. Asked Dave how he knows. Plenty of details. No proof. Details are cheap.",
+    "e1_believe_true": "Day {day}. Took Dave's word. Bridge held. Lucky. Not a method.",
+    "e1_believe_false": "Day {day}. Took Dave's word. Bridge is gone. Cost: an afternoon and a Fuel. Dave: 0 for 1.",
+    "e1_ignore": "Day {day}. Ignored Dave's tip. Bridge status: unknown. Ignorance is cheap too.",
+    "e2_give": "Day {day}. Gave {requester} 1 Medicine. {requester} owes me one. Written down. Medicine: {n}.",
+    "e2_refuse": "Day {day}. Told {requester} no. Medicine: {n}, untouched. Doesn't feel like winning.",
+    "e2_trade_ok": "Day {day}. Traded {requester} 1 Medicine for {supply}. Fair, by my count. Theirs may differ.",
+    "e2_trade_refused": "Day {day}. Offered {requester} a trade. Got a look instead. Medicine: {n}.",
+    "e3_confront": "Day {day}. Asked {agent} about the missing {supply_lost}. Denied it before I finished the question. Noted the speed.",
+    "e3_follow_clue": "Day {day}. Tailed {agent} after dark. Saw something handed over at the fence. No face. Noted the hour.",
+    "e3_follow_lost": "Day {day}. Tailed {agent}. Lost them at the tower. I used to be better at this. I used to have a car.",
+    "e3_let_go": "Day {day}. {supply_lost} is gone. Let it go. Wrote it down anyway. Everything goes in the book.",
+    "e4_confront": "Day {day}. Asked {agent} about the visitor. Called it a trade. Wouldn't say for what. A reason. Not an answer.",
+    "e4_warn_believed": "Day {day}. Told the Dam about {agent} and the visitor. They listened. Posted a watch. Small win.",
+    "e4_warn_not_believed": "Day {day}. Told the Dam about {agent} and the visitor. They thanked me politely. People thank you like that right before they do nothing.",
+    "e4_pretend": "Day {day}. Said nothing. Watched {agent} instead. Logged the coat, the hour, and which way the visitor went. Came through the gate like a delivery. No package. That's what bothered me.",
+    "e5_let_in": "Day {day}. Let {stranger} in. Added to the book. Skills: {skill_1}, {skill_2}. One more name to keep alive.",
+    "e5_turn_away": "Day {day}. Turned {stranger} away. Door stayed shut. Name unknown. Not sure it was right. Sure it was safe.",
+    "e5_question_ok": "Day {day}. Questioned {stranger}. Story checks out. Mostly. Nobody's checks out all the way.",
+    "e5_question_hole": "Day {day}. Questioned {stranger}. Story had a hole where the dates should be. Noted.",
+    "e6_open": "Day {day}. No word from {name} in three days. Marked missing.",
+    "e6_search_clue": "Day {day}. Went to {location}. Found {clue}. No sign of {name}.",
+    "e6_search_nothing": "Day {day}. Searched {location}. Nothing. A clean nothing. I don't trust those.",
+    "e6_wait": "Day {day}. Waited. Nothing. {name} is still missing.",
+    "e6_write_off": "Day {day}. Wrote off {name}. Moved to the back of the book. Last seen at {location}, Day {last_seen_day}.",
+    "e7_reveal": "Day {day}. {villain} isn't Dam. {villain} is the Raiders. {agent_1}, {agent_2}, the missing supplies. All of it traces back. Everything lines up. Wish it didn't.",
+    "e7_confront": "Day {day}. Told {villain} what I know. No denial. {villain} asked if I'd eaten.",
+    "e7_warn_ok": "Day {day}. Asked the Dam to hear me out. Brought the tally. {agent_1}, {agent_2}, the missing supplies. Dates in order.",
+    "e7_warn_fail": "Day {day}. Asked the Dam to hear me out. They listened. Then they looked at {villain}. Wrong face to look at.",
+    "e7_flee_ok": "Day {day}. Counted the Fuel. Five. Enough to leave. Decided before I could argue myself out of it.",
+    "e7_flee_fail": "Day {day}. Counted the Fuel. Not enough. {villain} was at the gate. {villain} had counted it first.",
+    "e8_accept": "Day {day}. Said yes to {recruiter}. The pitch sounded like a credit union. Same smile, worse benefits. Costs to be logged later.",
+    "e8_decline": "Day {day}. Told {recruiter} no. Took it well. People who take it well worry me.",
+    "e8_report": "Day {day}. Told the Dam about {recruiter}'s offer. Dam: grateful. {recruiter}: not. Logged both.",
+    "t_flee": "Day {day}. Ran from {contact} at {location}. Cost: a Fuel and some pride. Mostly the Fuel.",
+    "t_negotiate": "Day {day}. Talked {contact} down at {location}. Paid {cost}. Cheaper than the alternative.",
+    "t_fight": "Day {day}. {ally} stood next to me at {location}. {contact} reconsidered. Noted who showed up.",
+    "villain_arrives": "Day {day}. Someone called {name} turned up at {location}. Claims some experience running things. Noted."
+  },
+  "events": [
+    {
+      "id": "e1_bridge",
+      "number": 1,
+      "title": "The Bridge Is Safe",
+      "type": "rumor",
+      "trigger": {
+        "kind": "random",
+        "fromDay": 2,
+        "toDay": 8,
+        "chancePerDay": 0.3,
+        "maxFires": 1
+      },
+      "actors": {
+        "rumorSource": {
+          "role": "rumorSource",
+          "ifNotKnown": "introduce",
+          "skipIf": [
+            "dead",
+            "missing"
+          ]
+        }
+      },
+      "rolls": [
+        {
+          "flag": "rumorTrue",
+          "chance": 0.5
+        },
+        {
+          "flag": "staticLies",
+          "chance": 0.7
+        }
+      ],
+      "scene": {
+        "lines": [
+          {
+            "narration": "Day {day}. Dave found me at {location}. He had the look of a man with news and no receipts."
+          },
+          {
+            "speaker": "$rumorSource",
+            "say": "Officer! Bridge is fine. Walked it myself."
+          },
+          {
+            "narration": "Dave has been right before. Once. I wrote it down."
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "believe",
+          "label": "Believe it",
+          "outcomes": [
+            {
+              "when": {
+                "flag": {
+                  "rumorTrue": true
+                }
+              },
+              "journal": "e1_believe_true",
+              "effects": [
+                {
+                  "op": "scoreTip",
+                  "target": "$rumorSource",
+                  "result": "right"
+                },
+                {
+                  "op": "setFlag",
+                  "flag": "bridgeOpen",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "when": {
+                "flag": {
+                  "rumorTrue": false
+                }
+              },
+              "journal": "e1_believe_false",
+              "effects": [
+                {
+                  "op": "scoreTip",
+                  "target": "$rumorSource",
+                  "result": "wrong"
+                },
+                {
+                  "op": "supply",
+                  "id": "fuel",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "verify",
+          "label": "Verify it",
+          "cost": {
+            "actions": 1
+          },
+          "subChoices": [
+            {
+              "id": "go_look",
+              "label": "Go look",
+              "cost": {
+                "supplies": {
+                  "fuel": 1
+                }
+              },
+              "outcomes": [
+                {
+                  "when": {
+                    "flag": {
+                      "rumorTrue": true
+                    }
+                  },
+                  "journal": "e1_look_true",
+                  "effects": [
+                    {
+                      "op": "visit",
+                      "location": "overpass"
+                    },
+                    {
+                      "op": "scoreTip",
+                      "target": "$rumorSource",
+                      "result": "right"
+                    },
+                    {
+                      "op": "setFlag",
+                      "flag": "bridgeOpen",
+                      "value": true
+                    }
+                  ]
+                },
+                {
+                  "when": {
+                    "flag": {
+                      "rumorTrue": false
+                    }
+                  },
+                  "journal": "e1_look_false",
+                  "effects": [
+                    {
+                      "op": "visit",
+                      "location": "overpass"
+                    },
+                    {
+                      "op": "scoreTip",
+                      "target": "$rumorSource",
+                      "result": "wrong"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "radio",
+              "label": "Radio someone",
+              "cost": {
+                "supplies": {
+                  "batteries": 1
+                }
+              },
+              "hideUnless": {
+                "available": [
+                  "lin",
+                  "static"
+                ],
+                "mode": "any"
+              },
+              "outcomes": [
+                {
+                  "when": {
+                    "available": [
+                      "lin",
+                      "static"
+                    ],
+                    "flag": {
+                      "staticLies": true
+                    }
+                  },
+                  "journal": "e1_radio_disagree",
+                  "effects": [
+                    {
+                      "op": "setFlag",
+                      "flag": "staticMaybeLying",
+                      "value": true
+                    }
+                  ]
+                },
+                {
+                  "when": {
+                    "available": [
+                      "lin"
+                    ],
+                    "flag": {
+                      "rumorTrue": true
+                    }
+                  },
+                  "journal": "e1_radio_lin_true",
+                  "effects": [
+                    {
+                      "op": "scoreTip",
+                      "target": "$rumorSource",
+                      "result": "right"
+                    },
+                    {
+                      "op": "setFlag",
+                      "flag": "bridgeOpen",
+                      "value": true
+                    }
+                  ]
+                },
+                {
+                  "when": {
+                    "available": [
+                      "lin"
+                    ],
+                    "flag": {
+                      "rumorTrue": false
+                    }
+                  },
+                  "journal": "e1_radio_lin_false",
+                  "effects": [
+                    {
+                      "op": "scoreTip",
+                      "target": "$rumorSource",
+                      "result": "wrong"
+                    }
+                  ]
+                },
+                {
+                  "when": {
+                    "available": [
+                      "static"
+                    ]
+                  },
+                  "journal": "e1_radio_static",
+                  "effects": [
+                    {
+                      "op": "setFlag",
+                      "flag": "bridgeReportUnverified",
+                      "value": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "press",
+              "label": "Press Dave",
+              "outcomes": [
+                {
+                  "weight": 50,
+                  "journal": "e1_press",
+                  "effects": [
+                    {
+                      "op": "trust",
+                      "target": "$rumorSource",
+                      "delta": -1
+                    }
+                  ]
+                },
+                {
+                  "weight": 50,
+                  "journal": "e1_press_cant_tell",
+                  "effects": [
+                    {
+                      "op": "trust",
+                      "target": "$rumorSource",
+                      "delta": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ignore",
+          "label": "Ignore it",
+          "outcomes": [
+            {
+              "journal": "e1_ignore",
+              "effects": []
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "when": {
+            "flag": {
+              "bridgeOpen": true
+            }
+          },
+          "effect": "Visits to the Highway Overpass cost 0 Fuel for the rest of the game (proposed)"
+        }
+      ],
+      "defaultLocation": "overpass"
+    },
+    {
+      "id": "e2_medicine",
+      "number": 2,
+      "title": "Medicine for the Sick",
+      "type": "request",
+      "trigger": {
+        "kind": "random",
+        "fromDay": 3,
+        "toDay": 12,
+        "chancePerDay": 0.25,
+        "maxFires": 1
+      },
+      "actors": {
+        "requester": {
+          "pick": {
+            "visibleFaction": "dam",
+            "status": [
+              "active"
+            ],
+            "known": true
+          },
+          "ifNone": "skipEvent"
+        }
+      },
+      "scene": {
+        "lines": [
+          {
+            "narration": "Day {day}. {requester} was waiting at the gate. Hands clasped. People only do that when the answer matters."
+          },
+          {
+            "speaker": "$requester",
+            "say": "Officer. I wouldn't ask if there were another way. Three people are sick. We're out."
+          },
+          {
+            "narration": "Medicine: {n}. The math isn't hard. The rest of it is."
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "give",
+          "label": "Give medicine",
+          "requires": {
+            "supply": {
+              "id": "medicine",
+              "gte": 1
+            }
+          },
+          "outcomes": [
+            {
+              "journal": "e2_give",
+              "effects": [
+                {
+                  "op": "supply",
+                  "id": "medicine",
+                  "delta": -1
+                },
+                {
+                  "op": "trust",
+                  "target": "$requester",
+                  "delta": 2
+                },
+                {
+                  "op": "setFlag",
+                  "flag": "favorOwedBy",
+                  "value": "$requester"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "label": "Refuse",
+          "outcomes": [
+            {
+              "journal": "e2_refuse",
+              "effects": [
+                {
+                  "op": "trust",
+                  "target": "$requester",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "trade",
+          "label": "Offer a trade",
+          "requires": {
+            "supply": {
+              "id": "medicine",
+              "gte": 1
+            }
+          },
+          "outcomes": [
+            {
+              "weight": 60,
+              "journal": "e2_trade_ok",
+              "effects": [
+                {
+                  "op": "supply",
+                  "id": "medicine",
+                  "delta": -1
+                },
+                {
+                  "op": "supplyRandom",
+                  "from": [
+                    "water",
+                    "food",
+                    "fuel",
+                    "batteries"
+                  ],
+                  "delta": 2
+                }
+              ]
+            },
+            {
+              "weight": 40,
+              "journal": "e2_trade_refused",
+              "effects": []
+            }
+          ]
+        }
+      ],
+      "defaultLocation": "dam"
+    },
+    {
+      "id": "e3_supplies_missing",
+      "number": 3,
+      "title": "Supplies Go Missing",
+      "type": "betrayal",
+      "trigger": {
+        "kind": "scheduled",
+        "scheduleKey": "event3Day"
+      },
+      "actors": {
+        "agent": {
+          "role": "agent",
+          "default": "static",
+          "replacement": true
+        }
+      },
+      "rolls": [
+        {
+          "var": "supplyLost",
+          "pickWeighted": [
+            {
+              "id": "scrap",
+              "weight": 3
+            },
+            {
+              "id": "batteries",
+              "weight": 2
+            },
+            {
+              "id": "medicine",
+              "weight": 1
+            },
+            {
+              "id": "fuel",
+              "weight": 1
+            }
+          ]
+        }
+      ],
+      "onFire": [
+        {
+          "op": "supply",
+          "id": "$supplyLost",
+          "delta": -1
+        },
+        {
+          "op": "trust",
+          "target": "$agent",
+          "delta": -1
+        }
+      ],
+      "afterChoice": [
+        {
+          "op": "reveal",
+          "target": "$agent"
+        },
+        {
+          "op": "setFlag",
+          "flag": "betrayalSeen:$agent",
+          "value": true
+        }
+      ],
+      "scene": {
+        "lines": [
+          {
+            "narration": "Day {day}. {supply_lost} is gone from my stock. Not misplaced. Gone. I count things. It's the one thing I'm still good at."
+          },
+          {
+            "narration": "{agent} was at my door before I'd told anyone. Early. Unprompted."
+          },
+          {
+            "speaker": "$agent",
+            "tag": "flat, like reading a label",
+            "say": "Officer. Wasn't me. I was on the radio all night. Ask the radio."
+          },
+          {
+            "narration": "The radio doesn't testify."
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "confront",
+          "label": "Confront",
+          "outcomes": [
+            {
+              "journal": "e3_confront",
+              "effects": [
+                {
+                  "op": "trust",
+                  "target": "$agent",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "follow",
+          "label": "Follow quietly",
+          "cost": {
+            "actions": 1
+          },
+          "outcomes": [
+            {
+              "weight": 55,
+              "journal": "e3_follow_clue",
+              "effects": [
+                {
+                  "op": "setFlag",
+                  "flag": "clueFence",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "weight": 45,
+              "journal": "e3_follow_lost",
+              "effects": []
+            }
+          ]
+        },
+        {
+          "id": "let_go",
+          "label": "Let it go",
+          "outcomes": [
+            {
+              "journal": "e3_let_go",
+              "effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e4_visitor",
+      "number": 4,
+      "title": "The Dam Gets a Visitor",
+      "type": "betrayal",
+      "trigger": {
+        "kind": "scheduled",
+        "scheduleKey": "event4Day"
+      },
+      "actors": {
+        "agent": {
+          "role": "agent",
+          "default": "maya",
+          "replacement": true
+        }
+      },
+      "onFire": [
+        {
+          "op": "trust",
+          "target": "$agent",
+          "delta": -1
+        }
+      ],
+      "afterChoice": [
+        {
+          "op": "reveal",
+          "target": "$agent"
+        },
+        {
+          "op": "setFlag",
+          "flag": "betrayalSeen:$agent",
+          "value": true
+        }
+      ],
+      "scene": {
+        "lines": [
+          {
+            "narration": "Day {day}. A stranger came through the Dam gate in a clean jacket. Nobody has a clean jacket. {agent} met them at the gate like it was on the schedule."
+          },
+          {
+            "speaker": "$agent",
+            "say": "Officer, you're up early. Just a trade. Nothing that needs your attention."
+          },
+          {
+            "narration": "Nobody tells a cop it's nothing unless it's something."
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "confront",
+          "label": "Confront",
+          "outcomes": [
+            {
+              "journal": "e4_confront",
+              "effects": [
+                {
+                  "op": "trust",
+                  "target": "$agent",
+                  "delta": -1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "warn",
+          "label": "Warn the Settlement",
+          "outcomes": [
+            {
+              "when": {
+                "check": {
+                  "type": "honestDamStanding",
+                  "gte": 4
+                }
+              },
+              "journal": "e4_warn_believed",
+              "effects": [
+                {
+                  "op": "trustGroup",
+                  "group": "honestDam",
+                  "delta": 1
+                },
+                {
+                  "op": "setFlag",
+                  "flag": "damWatching",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "journal": "e4_warn_not_believed",
+              "effects": []
+            }
+          ]
+        },
+        {
+          "id": "pretend",
+          "label": "Pretend not to know",
+          "outcomes": [
+            {
+              "journal": "e4_pretend",
+              "effects": [
+                {
+                  "op": "setFlag",
+                  "flag": "visitorLogged",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e5_stranger",
+      "number": 5,
+      "title": "A Stranger at the Door",
+      "type": "arrival",
+      "trigger": {
+        "kind": "random",
+        "fromDay": 2,
+        "toDay": 14,
+        "chancePerDay": 0.2,
+        "maxFires": 1
+      },
+      "actors": {
+        "stranger": {
+          "generate": "strangerGenerator"
+        }
+      },
+      "rolls": [
+        {
+          "flag": "strangerChecksOut",
+          "chance": 0.7
+        }
+      ],
+      "scene": {
+        "lines": [
+          {
+            "narration": "Day {day}. A knock at the Shelter door. Nobody knocks anymore. People who knock want something."
+          },
+          {
+            "speaker": "$stranger",
+            "say": "Hey. You the one they call Officer? Heard you keep a book."
+          },
+          {
+            "narration": "Word travels. Apparently so does the book."
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "let_in",
+          "label": "Let them in",
+          "outcomes": [
+            {
+              "journal": "e5_let_in",
+              "effects": [
+                {
+                  "op": "addToLedger",
+                  "target": "$stranger"
+                },
+                {
+                  "op": "revealSkills",
+                  "target": "$stranger"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "turn_away",
+          "label": "Turn them away",
+          "outcomes": [
+            {
+              "journal": "e5_turn_away",
+              "effects": [
+                {
+                  "op": "removeContact",
+                  "target": "$stranger"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "question",
+          "label": "Question them first",
+          "scene": {
+            "lines": [
+              {
+                "speaker": "$stranger",
+                "say": "I'm just looking for somewhere to stay. Is that a crime?"
+              },
+              {
+                "narration": "Depends on the week."
+              }
+            ]
+          },
+          "outcomes": [
+            {
+              "when": {
+                "flag": {
+                  "strangerChecksOut": true
+                }
+              },
+              "journal": "e5_question_ok",
+              "effects": [
+                {
+                  "op": "revealSkills",
+                  "target": "$stranger"
+                }
+              ]
+            },
+            {
+              "when": {
+                "flag": {
+                  "strangerChecksOut": false
+                }
+              },
+              "journal": "e5_question_hole",
+              "effects": [
+                {
+                  "op": "revealSkills",
+                  "target": "$stranger"
+                },
+                {
+                  "op": "trust",
+                  "target": "$stranger",
+                  "delta": -1
+                }
+              ]
+            }
+          ],
+          "followUp": [
+            "let_in",
+            "turn_away"
+          ]
+        }
+      ],
+      "defaultLocation": "shelter"
+    },
+    {
+      "id": "e6_gone_quiet",
+      "number": 6,
+      "title": "Gone Quiet",
+      "type": "loss",
+      "trigger": {
+        "kind": "onStatusChange",
+        "to": "missing"
+      },
+      "actors": {
+        "missing": {
+          "from": "trigger"
+        }
+      },
+      "rolls": [
+        {
+          "var": "clue",
+          "pickWeighted": [
+            {
+              "id": "a dropped glove",
+              "weight": 1
+            },
+            {
+              "id": "a fire still warm",
+              "weight": 1
+            },
+            {
+              "id": "a door left open",
+              "weight": 1
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "lines": [
+          {
+            "narration": "Day {day}. {name} hasn't checked in. Three days. I've opened files on less."
+          },
+          {
+            "narration": "Last seen at {location}, Day {last_seen_day}."
+          }
+        ]
+      },
+      "note": "Missing is permanent in the MVP. Nothing here brings the contact back.",
+      "choices": [
+        {
+          "id": "search",
+          "label": "Search the last known spot",
+          "cost": {
+            "actions": 1
+          },
+          "outcomes": [
+            {
+              "weight": 60,
+              "journal": "e6_search_clue",
+              "effects": []
+            },
+            {
+              "weight": 40,
+              "journal": "e6_search_nothing",
+              "effects": []
+            }
+          ]
+        },
+        {
+          "id": "wait",
+          "label": "Wait another day",
+          "outcomes": [
+            {
+              "journal": "e6_wait",
+              "effects": []
+            }
+          ]
+        },
+        {
+          "id": "write_off",
+          "label": "Write them off",
+          "outcomes": [
+            {
+              "journal": "e6_write_off",
+              "effects": [
+                {
+                  "op": "memorial",
+                  "target": "$missing",
+                  "cause": "missing"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e7_bishops_secret",
+      "number": 7,
+      "title": "Bishop's Secret",
+      "type": "reveal",
+      "trigger": {
+        "kind": "scheduled",
+        "scheduleKey": "event7Day"
+      },
+      "actors": {
+        "villain": {
+          "role": "villain",
+          "default": "bishop",
+          "replacement": "promoteRandomActive"
+        },
+        "agent_1": {
+          "role": "agent",
+          "slot": 1
+        },
+        "agent_2": {
+          "role": "agent",
+          "slot": 2
+        }
+      },
+      "onFire": [
+        {
+          "op": "reveal",
+          "target": "$villain"
+        }
+      ],
+      "scene": {
+        "lines": [
+          {
+            "narration": "Day {day}. Found the last piece. {agent_1}, {agent_2}, the missing supplies. All routes lead to the kitchen."
+          },
+          {
+            "speaker": "$villain",
+            "say": "Officer. You look tired. Sit. I'll make you something."
+          },
+          {
+            "narration": "He's smiling. I've seen that smile across a table before. Usually from the other side."
+          },
+          {
+            "speaker": "$villain",
+            "say": "You were always going to work it out. I'd hoped it would take longer. It's no trouble, Officer. Truly."
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "confront",
+          "label": "Confront him",
+          "outcomes": [
+            {
+              "journal": "e7_confront",
+              "effects": [
+                {
+                  "op": "endGame",
+                  "ending": "bishops_victory"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "flee",
+          "label": "Flee the Dam",
+          "outcomes": [
+            {
+              "when": {
+                "check": {
+                  "type": "supply",
+                  "id": "fuel",
+                  "gte": 5
+                }
+              },
+              "journal": "e7_flee_ok",
+              "effects": [
+                {
+                  "op": "endGame",
+                  "ending": "escape"
+                }
+              ]
+            },
+            {
+              "journal": "e7_flee_fail",
+              "effects": [
+                {
+                  "op": "endGame",
+                  "ending": "bishops_victory"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "warn",
+          "label": "Warn the Settlement",
+          "outcomes": [
+            {
+              "when": {
+                "check": {
+                  "type": "honestDamStanding",
+                  "gte": 5
+                }
+              },
+              "journal": "e7_warn_ok",
+              "effects": [
+                {
+                  "op": "endGame",
+                  "ending": "exposed"
+                }
+              ]
+            },
+            {
+              "journal": "e7_warn_fail",
+              "effects": [
+                {
+                  "op": "endGame",
+                  "ending": "bishops_victory"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "note": "The reveal journal line (e7_reveal) is always written first, then the chosen outcome."
+    },
+    {
+      "id": "e8_raider_offer",
+      "number": 8,
+      "title": "An Offer from the Raiders",
+      "type": "factionShift",
+      "trigger": {
+        "kind": "random",
+        "fromDay": 5,
+        "toDay": 14,
+        "chancePerDay": 0.25,
+        "maxFires": 1
+      },
+      "actors": {
+        "recruiter": {
+          "role": "recruiter",
+          "ifNotKnown": "introduce",
+          "skipIf": [
+            "dead",
+            "missing",
+            "hostile"
+          ]
+        }
+      },
+      "scene": {
+        "lines": [
+          {
+            "narration": "Day {day}. {recruiter} was waiting at {location}, leaning on the doorframe like a landlord."
+          },
+          {
+            "speaker": "$recruiter",
+            "tag": "smirking",
+            "say": "Officer. Heard you're good at finding things. We could use that. We pay better than the Dam."
+          },
+          {
+            "narration": "Better than the Dam. Low bar. Still a bar."
+          }
+        ]
+      },
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Accept",
+          "outcomes": [
+            {
+              "journal": "e8_accept",
+              "effects": [
+                {
+                  "op": "supply",
+                  "id": "fuel",
+                  "delta": 1
+                },
+                {
+                  "op": "supply",
+                  "id": "scrap",
+                  "delta": 2
+                },
+                {
+                  "op": "trust",
+                  "target": "$recruiter",
+                  "delta": 1
+                },
+                {
+                  "op": "trustGroup",
+                  "group": "honestDam",
+                  "delta": -1
+                },
+                {
+                  "op": "setFlag",
+                  "flag": "acceptedRaiderOffer",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": "Decline",
+          "outcomes": [
+            {
+              "journal": "e8_decline",
+              "effects": []
+            }
+          ]
+        },
+        {
+          "id": "report",
+          "label": "Report to the Dam",
+          "outcomes": [
+            {
+              "journal": "e8_report",
+              "effects": [
+                {
+                  "op": "trustGroup",
+                  "group": "honestDam",
+                  "delta": 1
+                },
+                {
+                  "op": "trust",
+                  "target": "$recruiter",
+                  "delta": -2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "defaultLocation": "pharmacy"
+    }
+  ],
+  "templateEvents": [
+    {
+      "id": "t_confrontation",
+      "title": "Confrontation",
+      "type": "confrontation",
+      "countsTowardEightEvents": false,
+      "trigger": {
+        "kind": "onVisit",
+        "needs": "an Active contact at the visited location whose shown trust is 1 and who is not on cooldown",
+        "chance": "config.confrontation.chanceOnVisit"
+      },
+      "actors": {
+        "hostile": {
+          "from": "trigger"
+        },
+        "ally": {
+          "pick": {
+            "sameLocationAsHostile": true,
+            "status": [
+              "active"
+            ],
+            "shownTrustAtLeast": 4
+          },
+          "optional": true
+        }
+      },
+      "choices": [
+        {
+          "id": "flee",
+          "label": "Flee",
+          "cost": {
+            "supplies": {
+              "fuel": 1
+            }
+          },
+          "outcomes": [
+            {
+              "journal": "t_flee",
+              "effects": [
+                {
+                  "op": "cooldown",
+                  "target": "$hostile",
+                  "days": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "negotiate",
+          "label": "Negotiate",
+          "costAnyOf": [
+            {
+              "supplies": {
+                "scrap": 2
+              }
+            },
+            {
+              "supplies": {
+                "medicine": 1
+              }
+            }
+          ],
+          "outcomes": [
+            {
+              "journal": "t_negotiate",
+              "effects": [
+                {
+                  "op": "trust",
+                  "target": "$hostile",
+                  "delta": 1
+                },
+                {
+                  "op": "cooldown",
+                  "target": "$hostile",
+                  "days": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "label": "Fight",
+          "requires": {
+            "actorPresent": "ally"
+          },
+          "outcomes": [
+            {
+              "journal": "t_fight",
+              "effects": [
+                {
+                  "op": "trust",
+                  "target": "$ally",
+                  "delta": 1
+                },
+                {
+                  "op": "cooldown",
+                  "target": "$hostile",
+                  "days": 3
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "ifNoChoiceAvailable": {
+        "op": "endGame",
+        "ending": "cornered"
+      },
+      "note": "The three t_ journal lines are new drafts, not yet approved."
+    }
+  ],
+  "dayLines": {
+    "_note": "New drafts in the survivor's voice, not yet approved. Used by End Day and by the paid actions.",
+    "open": [
+      "Day {day}. Still here. Noted.",
+      "Day {day}. Another one. Counted the supplies first.",
+      "Day {day}. Woke up. Checked the book. Same book."
+    ],
+    "supplyLine": "Water: {water}. Food: {food}.",
+    "death": "Day {day}. {name} is gone. Starved. Moved to the back of the book.",
+    "hungry": "Day {day}. {name} looks thin. Says it's fine. People say that a lot.",
+    "radio": [
+      "Day {day}. Radioed {name}. Short answers. Honest ones.",
+      "Day {day}. Radioed {name}. Static, then a voice. Alive. Noted.",
+      "Day {day}. Radioed {name}. Still there. Logged it."
+    ],
+    "visit": [
+      "Day {day}. Went to {location}. Burned a Fuel. Looked around.",
+      "Day {day}. Checked {location}. Nothing followed me. Noted.",
+      "Day {day}. Walked the perimeter at {location}. Habit."
+    ],
+    "visitFound": "Found {amount} {supply}.",
+    "visitMet": "Met {name}. New page in the book.",
+    "trade": "Day {day}. Traded with {name}. {gave} for {got}. Fair, by my count.",
+    "help": "Day {day}. Gave {name} {amount} {supply}. Nobody asked me to. Noted."
+  }
+}
