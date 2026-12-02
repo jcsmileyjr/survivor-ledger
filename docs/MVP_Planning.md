@@ -833,3 +833,6 @@ Everything here is **not in the MVP**. Items listed in earlier sections are gath
 7. Intro pop-up and "How the book works" rules page: BUILT (`introSheet`, `rulesSheet` in `js/ui/views.js`, wiring in `js/ui/app.js`, styles in `css/style.css`). Checked: `node tests/simulate.mjs 300` passes, and the browser checks at 390px and 320px passed (intro flow, header button on all four screens, Give help, reload, ending screen, new book). The 320px header was tightened so "DAY 1" no longer wraps on the contact screen.
 8. Arrivals after losses: BUILT (`config.arrivals`, `state.arrivals`, Step 4b in `js/dayChange.js`, 15 names, random stranger home). New scenarios in `tests/simulate.mjs`; all checks pass. The 9 new names are my picks, so please check them.
 9. Stage 3: play-test on a real phone, polish, deploy to GitHub Pages
+
+
+# tESTING FOR PLEASSURE
